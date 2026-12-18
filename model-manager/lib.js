@@ -232,7 +232,7 @@ function buildExportConfig(providers, apiKeys, codexProviders) {
     for (const p of providers) {
         if (!p.enabled) continue;
         const models = {};
-        for (const model of p.models || []) models[model] = { name: p.name + "/" + model };
+        for (const model of p.models || []) models[model] = { name: model };
         const key = apiKeys && apiKeys[p.id];
         provider[p.id] = {
             npm: p.apiType === "responses" ? "@ai-sdk/openai" : "@ai-sdk/openai-compatible",
@@ -258,7 +258,7 @@ function buildExportConfigV2(providers, apiKeys, codexProviders) {
     for (const p of providers) {
         if (!p.enabled) continue;
         const models = {};
-        for (const model of p.models || []) models[model] = { name: p.name + "/" + model };
+        for (const model of p.models || []) models[model] = { name: model };
         const key = apiKeys && apiKeys[p.id];
         out[p.id] = {
             name: p.name,

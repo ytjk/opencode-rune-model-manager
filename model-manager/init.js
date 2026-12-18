@@ -10,7 +10,7 @@ const ui = require("@opencode/ui");
 const lib = require("./lib");
 
 const MAX_ROWS = 200;
-const VERSION = "1.0.38";
+const VERSION = "1.0.39";
 
 module.exports = plugin.defineWindow((ctx) => {
     const Http = ctx.GetService("Http");

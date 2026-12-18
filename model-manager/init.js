@@ -10,7 +10,7 @@ const ui = require("@opencode/ui");
 const lib = require("./lib");
 
 const MAX_ROWS = 200;
-const VERSION = "1.0.42";
+const VERSION = "1.0.43";
 
 module.exports = plugin.defineWindow((ctx) => {
     const Http = ctx.GetService("Http");
@@ -1578,7 +1578,10 @@ module.exports = plugin.defineWindow((ctx) => {
         const next = Object.assign({}, prefs());
         next.updateRepo = repo;
         prefsStore.Set(next);
-        const mirror = next.updateMirror ? "https://gh-proxy.com/" : "";
+        const mirror =
+            next.updateMirror === true
+                ? "https://gh-proxy.com/"
+                : next.updateMirror || "";
         Toast.Info("正在检查更新…", repo + (mirror ? "（加速）" : ""));
         const res = await Http.FetchAsync({
             url: mirror + "https://raw.githubusercontent.com/" + repo + "/main/model-manager/plugin.toml?t=" + Date.now(),
@@ -1674,17 +1677,31 @@ module.exports = plugin.defineWindow((ctx) => {
                     dir: "ltr",
                     mono: true,
                 }),
-                ui.checkbox({
-                    key: "mirror",
-                    text: "GitHub 加速（国内访问受限时打开，走 gh-proxy.com 镜像）",
-                    checked: !!prefs().updateMirror,
-                    onChange: (event) => {
-                        const next = Object.assign({}, prefs());
-                        next.updateMirror = !!(event && event.checked);
-                        prefsStore.Set(next);
-                        fire();
-                    },
-                }),
+                ui.row({ key: "mirror-row", gap: 8, align: "center", wrap: true }, [
+                    ui.text("GitHub 加速", { key: "ml", size: 12, color: "text-weak" }),
+                    ui.select({
+                        key: "mirror",
+                        label: "GitHub 加速镜像",
+                        value:
+                            prefs().updateMirror === true
+                                ? "https://gh-proxy.com/"
+                                : prefs().updateMirror || "",
+                        w: 220,
+                        options: [
+                            { value: "", label: "直连（不加速）" },
+                            { value: "https://gh-proxy.com/", label: "gh-proxy.com" },
+                            { value: "https://ghproxy.net/", label: "ghproxy.net" },
+                            { value: "https://mirror.ghproxy.com/", label: "mirror.ghproxy.com" },
+                            { value: "https://gh.llkk.cc/", label: "gh.llkk.cc" },
+                        ],
+                        onChange: (event) => {
+                            const next = Object.assign({}, prefs());
+                            next.updateMirror = (event && event.value) || "";
+                            prefsStore.Set(next);
+                            fire();
+                        },
+                    }),
+                ]),
                 ui.row({ key: "btns", gap: 8 }, [
                     ui.button({
                         key: "check",

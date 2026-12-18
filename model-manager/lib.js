@@ -420,6 +420,26 @@ function stripProxySettings(config) {
     return config;
 }
 
+// Remove per-model body/capabilities blocks from the config on sync
+// (user asked to drop them; reasoning effort UI goes with it).
+function stripModelBodyCapabilities(config) {
+    for (const rootKey of ["providers", "provider"]) {
+        const root = config[rootKey];
+        if (!root || typeof root !== "object") continue;
+        for (const id of Object.keys(root)) {
+            const models = root[id] && root[id].models;
+            if (!models || typeof models !== "object") continue;
+            for (const modelId of Object.keys(models)) {
+                if (models[modelId] && typeof models[modelId] === "object") {
+                    delete models[modelId].body;
+                    delete models[modelId].capabilities;
+                }
+            }
+        }
+    }
+    return config;
+}
+
 const B64 = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 
 function utf8Bytes(text) {
@@ -635,6 +655,7 @@ module.exports = {
     mergeProviderConfig,
     applyBuiltinProxy,
     stripProxySettings,
+    stripModelBodyCapabilities,
     applyDisabledModels,
     applyDisabledProviders,
     base64EncodeUtf8,

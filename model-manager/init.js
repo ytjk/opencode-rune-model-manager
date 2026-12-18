@@ -10,7 +10,7 @@ const ui = require("@opencode/ui");
 const lib = require("./lib");
 
 const MAX_ROWS = 200;
-const VERSION = "1.0.40";
+const VERSION = "1.0.41";
 
 module.exports = plugin.defineWindow((ctx) => {
     const Http = ctx.GetService("Http");
@@ -981,6 +981,7 @@ module.exports = plugin.defineWindow((ctx) => {
                 .filter((p) => lib.isBuiltinProvider(p))
                 .map((p) => p.id);
             lib.stripProxySettings(merged);
+            lib.stripModelBodyCapabilities(merged);
             lib.applyDisabledModels(merged, disabledModels(), builtinIds);
             lib.applyDisabledProviders(
                 merged,

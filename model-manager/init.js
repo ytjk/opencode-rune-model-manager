@@ -10,7 +10,7 @@ const ui = require("@opencode/ui");
 const lib = require("./lib");
 
 const MAX_ROWS = 200;
-const VERSION = "1.0.39";
+const VERSION = "1.0.40";
 
 module.exports = plugin.defineWindow((ctx) => {
     const Http = ctx.GetService("Http");
@@ -1623,6 +1623,7 @@ module.exports = plugin.defineWindow((ctx) => {
                           "$dst=Join-Path $env:APPDATA 'rune-opencode\\plugins\\model-manager';" +
                           "New-Item -ItemType Directory -Force -Path $dst | Out-Null;" +
                           "Copy-Item (Join-Path $src '*') $dst -Recurse -Force;" +
+                          "(Get-Item (Join-Path $dst 'init.js')).LastWriteTime=Get-Date;" +
                           "Write-Output 'OK'",
                   ],
                   timeout: 180,
@@ -1635,13 +1636,13 @@ module.exports = plugin.defineWindow((ctx) => {
                           "curl -fsSL '" + url + "' -o $zip; unzip -oq $zip -d $dir; " +
                           "src=$(find $dir -type d -name model-manager | head -1); [ -n \"$src\" ] || src=$dir; " +
                           "dst=${XDG_DATA_HOME:-$HOME/.local/share}/rune-opencode/plugins/model-manager; " +
-                          "mkdir -p $dst; cp -r $src/. $dst/; echo OK",
+                          "mkdir -p $dst; cp -r $src/. $dst/; touch $dst/init.js; echo OK",
                   ],
                   timeout: 180,
               };
         const out = await Process.RunAsync(spec);
         if (out.ok && String(out.stdout || "").indexOf("OK") >= 0) {
-            Toast.Success("已更新到 " + tag, "重启 Rune 或重新加载插件后生效，并重新确认启用。");
+            Toast.Success("已更新到 " + tag, "插件文件已更新，宿主应自动重载并弹出重新确认启用；若没反应，重启 Rune。");
         } else {
             Toast.Error("更新失败", String(out.stderr || out.error || out.stdout || "未知错误"));
         }

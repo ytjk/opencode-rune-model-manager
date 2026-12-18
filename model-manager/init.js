@@ -10,7 +10,7 @@ const ui = require("@opencode/ui");
 const lib = require("./lib");
 
 const MAX_ROWS = 200;
-const VERSION = "1.0.34";
+const VERSION = "1.0.35";
 
 module.exports = plugin.defineWindow((ctx) => {
     const Http = ctx.GetService("Http");
@@ -1577,9 +1577,10 @@ module.exports = plugin.defineWindow((ctx) => {
         const next = Object.assign({}, prefs());
         next.updateRepo = repo;
         prefsStore.Set(next);
-        Toast.Info("正在检查更新…", repo);
+        const mirror = prefs().updateMirror ? "https://gh-proxy.com/" : "";
+        Toast.Info("正在检查更新…", repo + (mirror ? "（加速）" : ""));
         const res = await Http.FetchAsync({
-            url: "https://raw.githubusercontent.com/" + repo + "/main/model-manager/plugin.toml",
+            url: mirror + "https://raw.githubusercontent.com/" + repo + "/main/model-manager/plugin.toml",
             method: "GET",
             headers: { "User-Agent": "model-manager/" + VERSION },
             timeout: 30,
@@ -2282,7 +2283,7 @@ module.exports = plugin.defineWindow((ctx) => {
             confirmLabel: "下载并更新",
         });
         if (!ok) return;
-        const url = "https://github.com/" + repo + "/archive/refs/heads/main.zip";
+        const url = mirror + "https://github.com/" + repo + "/archive/refs/heads/main.zip";
         const windows = App.Platform === "windows";
         const spec = windows
             ? {
@@ -2348,6 +2349,17 @@ module.exports = plugin.defineWindow((ctx) => {
                     w: "full",
                     dir: "ltr",
                     mono: true,
+                }),
+                ui.checkbox({
+                    key: "mirror",
+                    text: "GitHub 加速（国内访问受限时打开，走 gh-proxy.com 镜像）",
+                    checked: !!prefs().updateMirror,
+                    onChange: (event) => {
+                        const next = Object.assign({}, prefs());
+                        next.updateMirror = !!(event && event.checked);
+                        prefsStore.Set(next);
+                        fire();
+                    },
                 }),
                 ui.row({ key: "btns", gap: 8 }, [
                     ui.button({

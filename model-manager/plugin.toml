@@ -1,0 +1,24 @@
+#:schema ../plugin.schema.json
+id = "model-manager"
+name = "模型管理 Model Manager"
+version = "1.0.34"
+contract = "1.15"
+description = "管理 OpenAI 兼容服务商，获取模型列表，单个/批量测速并按延迟着色"
+entry = "init.js"
+capabilities = ["network", "secrets", "process"]
+
+[[stores]]
+name = "providers"
+
+[[stores]]
+name = "results"
+
+[[stores]]
+name = "prefs"
+
+[[settings_search]]
+id = "model-manager"
+page = "model-manager"
+title = "模型管理"
+description = "服务商、模型获取与延迟测速"
+keywords = "model provider api key latency speed test 模型 服务商 测速 延迟"

@@ -10,7 +10,7 @@ const ui = require("@opencode/ui");
 const lib = require("./lib");
 
 const MAX_ROWS = 200;
-const VERSION = "1.0.41";
+const VERSION = "1.0.42";
 
 module.exports = plugin.defineWindow((ctx) => {
     const Http = ctx.GetService("Http");
@@ -1581,7 +1581,7 @@ module.exports = plugin.defineWindow((ctx) => {
         const mirror = next.updateMirror ? "https://gh-proxy.com/" : "";
         Toast.Info("正在检查更新…", repo + (mirror ? "（加速）" : ""));
         const res = await Http.FetchAsync({
-            url: mirror + "https://raw.githubusercontent.com/" + repo + "/main/model-manager/plugin.toml",
+            url: mirror + "https://raw.githubusercontent.com/" + repo + "/main/model-manager/plugin.toml?t=" + Date.now(),
             method: "GET",
             headers: { "User-Agent": "model-manager/" + VERSION },
             timeout: 30,

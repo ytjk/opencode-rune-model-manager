@@ -232,7 +232,7 @@ function buildExportConfig(providers, apiKeys, codexProviders) {
     for (const p of providers) {
         if (!p.enabled) continue;
         const models = {};
-        for (const model of p.models || []) models[model] = { name: model };
+        for (const model of p.models || []) models[model] = { name: p.name + "/" + model };
         const key = apiKeys && apiKeys[p.id];
         provider[p.id] = {
             npm: p.apiType === "responses" ? "@ai-sdk/openai" : "@ai-sdk/openai-compatible",
@@ -258,7 +258,7 @@ function buildExportConfigV2(providers, apiKeys, codexProviders) {
     for (const p of providers) {
         if (!p.enabled) continue;
         const models = {};
-        for (const model of p.models || []) models[model] = { name: model };
+        for (const model of p.models || []) models[model] = { name: p.name + "/" + model };
         const key = apiKeys && apiKeys[p.id];
         out[p.id] = {
             name: p.name,
@@ -335,7 +335,9 @@ function mergeProviderConfig(existing, fragment, v2Providers) {
             }
             const models = Object.assign({}, current.models || {});
             for (const modelId of Object.keys(incoming.models || {})) {
-                if (!models[modelId]) models[modelId] = incoming.models[modelId];
+                models[modelId] = Object.assign({}, models[modelId] || {}, {
+                    name: incoming.models[modelId].name,
+                });
             }
             config.providers[id] = Object.assign({}, current, {
                 name: incoming.name || current.name,

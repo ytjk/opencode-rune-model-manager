@@ -583,6 +583,7 @@ const BUILTIN_BASE_URLS = {
     cerebras: "https://api.cerebras.ai/v1",
     fireworks: "https://api.fireworks.ai/inference/v1",
     opencode: "https://opencode.ai/zen/v1",
+    "github-copilot": "https://api.githubcopilot.com",
 };
 
 function builtinBaseUrl(providerId) {
